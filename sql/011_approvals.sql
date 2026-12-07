@@ -29,7 +29,20 @@ create index if not exists approvals_pending on conn.approvals (status, requeste
 alter table conn.calls
   add column if not exists approval_id uuid references conn.approvals (id) on delete set null;
 
-grant usage on schema conn to authenticator;
-grant all on all tables in schema conn to authenticated, service_role;
+-- Роли Supabase есть не в каждом Postgres (в чистом контейнере их нет), поэтому
+-- выдача прав условная: миграция применима и в CI, и на живом инстансе.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'authenticator') then
+    execute 'grant usage on schema conn to authenticator';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'grant all on all tables in schema conn to authenticated';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant all on all tables in schema conn to service_role';
+  end if;
+end $$;
+
 
 commit;
