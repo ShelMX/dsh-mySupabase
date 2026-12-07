@@ -1,0 +1,22 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+.dsh/.credentials.yaml
+
+# data
+data/
+*.dump
+*.pgcustom
+*.log
+
+# editors and OS
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+node_modules/
