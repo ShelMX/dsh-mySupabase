@@ -86,3 +86,10 @@ AGENTS.md      five-step install and upgrade protocol for agents
 
 See [CHANGELOG.md](CHANGELOG.md). Tags follow `vMAJOR.MINOR.PATCH`; every tag has
 release notes naming the migrations it adds.
+
+## Related repositories
+
+- [ShelMX/dsh-myConnects](https://github.com/ShelMX/dsh-myConnects) — registry of
+  external services (connectors) that uses this database.
+- Panels and memory for DSH: `ShelMX/dsh-myConnects` (panel) and the memory
+  service built on this schema.
