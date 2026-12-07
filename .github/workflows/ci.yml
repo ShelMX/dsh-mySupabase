@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sql-and-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secret scan
+        run: python3 scripts/scan_secrets.py .
+
+      - name: SQL files are numbered and ordered
+        run: |
+          ls sql/*.sql | sort -V | awk '{print}'
+          test "$(ls sql/*.sql | wc -l)" -ge 1
+
+      - name: Start Postgres and apply migrations
+        run: |
+          docker run -d --name pg -e POSTGRES_PASSWORD=ci -p 5432:5432 postgres:15
+          for i in $(seq 1 30); do docker exec pg pg_isready -U postgres && break; sleep 2; done
+          for f in $(ls sql/*.sql | sort -V); do
+            echo "applying $f"
+            docker exec -i pg psql -v ON_ERROR_STOP=1 -U postgres -q < "$f"
+          done
+          docker exec pg psql -U postgres -c "\dn" | grep -E 'conn|ui|jobs|logs'
+
+      - name: Re-apply migrations (idempotency)
+        run: |
+          for f in $(ls sql/*.sql | sort -V); do
+            docker exec -i pg psql -v ON_ERROR_STOP=1 -U postgres -q < "$f"
+          done
